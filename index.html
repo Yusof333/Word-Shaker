@@ -331,8 +331,37 @@ const pts=w=>w.length<=4?1:w.length===5?2:w.length===6?3:w.length===7?5:11;
 /* ---------- sound ---------- */
 const sfx=(()=>{
   let ctx=null,master=null,on=true,nbuf=null;
-  function init(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination)}if(ctx.state==="suspended")ctx.resume()}
+  let unlocked=false,keep=null;
+  function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);const s=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};s(0,"RIFF");v.setUint32(4,36+n*2,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,"data");v.setUint32(40,n*2,true);let bin="";new Uint8Array(b).forEach(x=>bin+=String.fromCharCode(x));return"data:audio/wav;base64,"+btoa(bin)}
+  function drop(){
+    /* Home Screen apps on iOS leave the audio engine dead after the app is minimized, so throw it away and build a fresh one on the next tap */
+    try{if(keep){keep.pause();keep=null}}catch(e){}
+    try{if(ctx&&ctx.close)ctx.close().catch(()=>{})}catch(e){}
+    ctx=null;master=null;nbuf=null;unlocked=false;
+  }
+  function build(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);unlocked=false;
+  }
+  function init(){
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+    if(!ctx)build();
+    if(!ctx)return;
+    if(ctx.state!=="running"){
+      ctx.resume().catch(()=>{});
+      const c=ctx;setTimeout(()=>{if(ctx===c&&c.state!=="running"&&on){drop();build();if(ctx)ctx.resume().catch(()=>{})}},350);
+    }
+    if(!unlocked&&ctx){unlocked=true;
+      try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(e){}
+      try{if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.volume=.01;keep.setAttribute("playsinline","")}const p=keep.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+    }
+  }
   const ok=()=>{if(!on)return false;init();return!!ctx};
+  ["touchstart","touchend","pointerdown","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(on)init()},{passive:true,capture:true}));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)drop()});
+  window.addEventListener("pagehide",drop);
+  window.addEventListener("pageshow",()=>{drop()});
+  window.addEventListener("focus",()=>{if(ctx&&ctx.state!=="running")drop()});
   function tone(f,t,d,type,v,f2){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.03)}
   function noise(){if(!nbuf){nbuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nbuf}
   function burst(t,d,freq,q,v){const s=ctx.createBufferSource();s.buffer=noise();const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*.8);s.stop(t+d+.02)}
@@ -530,7 +559,7 @@ $("doneBtn").addEventListener("click",()=>{if(state==="playing"||state==="paused
 $("resAgain").addEventListener("click",shake);
 $("resClose").addEventListener("click",()=>{$("results").hidden=true});
 $("timerBtn").addEventListener("click",()=>{if(!(state==="idle"||state==="over"))return;duration=ROUNDS[(ROUNDS.indexOf(duration)+1)%ROUNDS.length];remaining=duration;$("timer").textContent=fmt(duration);try{localStorage.setItem("ws-round",String(duration))}catch(e){}});
-$("soundBtn").addEventListener("click",()=>{sfx.on=!sfx.on;const b=$("soundBtn");b.setAttribute("aria-pressed",String(sfx.on));b.setAttribute("aria-label",sfx.on?"Sound on":"Sound off");
+$("soundBtn").addEventListener("click",()=>{sfx.on=!sfx.on;if(sfx.on){sfx.init();setTimeout(()=>sfx.good(2),30)};const b=$("soundBtn");b.setAttribute("aria-pressed",String(sfx.on));b.setAttribute("aria-label",sfx.on?"Sound on":"Sound off");
   $("soundIcon").innerHTML=sfx.on?'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pause()});
 $("timer").textContent=fmt(duration);
