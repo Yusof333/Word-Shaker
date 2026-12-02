@@ -1,5 +1,5 @@
 // Word Shaker offline cache. Change the version to push an update.
-const CACHE = "word-shaker-v4";
+const CACHE = "word-shaker-v8";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

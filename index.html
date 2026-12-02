@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,15 +49,17 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+html{touch-action:manipulation;height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 body{
-  margin:0;height:100%;font-family:var(--font);color:var(--ink);
+  touch-action:manipulation;margin:0;height:100%;font-family:var(--font);color:var(--ink);
   background:linear-gradient(180deg,var(--bg-top),var(--bg-bot)) fixed;
   background-color:var(--bg-bot);
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   overflow:hidden;
 }
-button{font-family:inherit}
+button{font-family:inherit;touch-action:manipulation}
+*{-webkit-touch-callout:none}
+.words,.sheet-body{-webkit-touch-callout:default}
 .app{height:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px)) 14px max(16px,env(safe-area-inset-right,0px))}
 
 /* Header */
@@ -90,7 +92,7 @@ button.stat:disabled{cursor:default}
 
 /* Layout */
 .main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-.side{width:100%;max-width:780px;flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+.side{width:100%;max-width:780px;flex:1 0 auto;display:flex;flex-direction:column;gap:12px;container-type:inline-size}
 .words-panel{flex:1;min-height:96px;display:flex;flex-direction:column;border-radius:20px;background:var(--panel);color:var(--panel-ink);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 20px rgba(10,25,60,.12);overflow:hidden}
 .side-head{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 6px;font-weight:600}
 .side-head span{color:var(--muted);font-weight:500;font-size:.95rem}
@@ -101,7 +103,7 @@ button.stat:disabled{cursor:default}
 .chip.new{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (orientation:landscape) and (min-width:700px){
-  .main{flex-direction:row;align-items:stretch;gap:22px;overflow:hidden}
+  .main{flex-direction:row;align-items:stretch;gap:22px;overflow:hidden;container-type:size}
   .tray-wrap{align-self:center}
   .side{max-width:none;flex:1 1 0;min-width:0;min-height:0}
   .words-panel{min-height:0}
@@ -109,7 +111,7 @@ button.stat:disabled{cursor:default}
 
 /* Tray */
 .tray-wrap{--tray:min(calc(100vw - 32px),62vh,800px);position:relative;width:var(--tray);aspect-ratio:1;flex:none}
-@media (orientation:landscape) and (min-width:700px){.tray-wrap{--tray:min(calc(100vh - 120px),58vw,820px)}}
+@media (orientation:landscape) and (min-width:700px){.tray-wrap{--tray:min(calc(100cqh - 18px),58cqw,820px)}}
 .tray{
   position:absolute;inset:0;border-radius:10%;padding:3.6%;
   background:linear-gradient(155deg,#4483EE 0%,#1F54BE 50%,#173F94 100%);
@@ -183,6 +185,7 @@ button.stat:disabled{cursor:default}
 /* 3D buttons */
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 12px;padding-bottom:6px}
 .btn{
+  touch-action:manipulation;
   --c1:#FF6A55;--c2:#E4432F;--c3:#A72716;
   position:relative;border:none;cursor:pointer;color:#fff;font-weight:600;font-size:1.08rem;letter-spacing:.01em;
   min-width:92px;height:54px;padding:0 18px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -201,6 +204,16 @@ button.stat:disabled{cursor:default}
 .btn.green{--c1:#4CCB86;--c2:#22A061;--c3:#126A3D}
 .btn.slate{--c1:#7F90AE;--c2:#56678A;--c3:#36435E}
 .btn.round{min-width:54px;width:54px;padding:0}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(4px,1.8cqw,12px);width:100%;padding-bottom:6px}
+.ctl-left,.ctl-right{display:flex;align-items:center;gap:clamp(4px,1.8cqw,12px);min-width:0}
+.ctl-left{justify-content:flex-end}
+.ctl-right .end{margin-left:auto}
+.btn.circle{--d:clamp(38px,11.5cqw,60px);width:var(--d);min-width:var(--d);height:var(--d);padding:0;border-radius:50%}
+.btn.circle::after{left:20%;right:20%;top:6%;height:40%;border-radius:50% 50% 45% 45%/65% 65% 35% 35%}
+.btn.circle svg{width:44%;height:44%}
+.btn.circle.xl{--d:clamp(52px,16cqw,80px)}
+.btn.circle.xl svg{width:50%;height:50%}
+
 .btn.white{--c1:#FFFFFF;--c2:#E7EEF8;--c3:#9FB0C8;color:#17325F;text-shadow:none}
 
 /* Results */
@@ -234,9 +247,10 @@ button.stat:disabled{cursor:default}
   .controls{gap:7px}
   .btn{min-width:46px;height:48px;padding:0 10px;font-size:1rem}
   .btn.big{min-width:84px}
-  .btn.big svg{display:none}
+  .btn.big:not(.circle) svg{display:none}
   .btn .lbl-opt{display:none}
   .btn.round{min-width:46px;width:46px}
+  .btn.circle.xl{--d:64px}
 }
 .sheet.small{width:min(420px,100%)}
 .stepper{display:flex;align-items:center;gap:14px;padding:6px 24px 4px}
@@ -270,22 +284,28 @@ button.stat:disabled{cursor:default}
     <aside class="side">
       <div class="readout hint" id="readout" aria-live="polite">Drag across letters, or tap them one by one</div>
       <div class="controls">
-        <button class="btn big" id="shakeBtn" aria-label="Shake the dice">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
-          Shake</button>
-        <button class="btn yellow" id="rotateBtn" aria-label="Rotate the board">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
-          <span class="lbl-opt">Rotate</span></button>
-        <button class="btn green" id="enterBtn" aria-label="Enter word">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          <span class="lbl-opt">Enter</span></button>
-        <button class="btn slate" id="pauseBtn" aria-label="Pause">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="pauseIcon"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
-          <span class="lbl-opt" id="pauseLbl">Pause</span></button>
-        <button class="btn slate" id="doneBtn" aria-label="End round"><span>End</span></button>
-        <button class="btn white round" id="soundBtn" aria-label="Sound on" aria-pressed="true">
+      <div class="ctl-left">
+        <button class="btn white circle" id="soundBtn" aria-label="Sound on" aria-pressed="true" title="Sound">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="soundIcon"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
         </button>
+        <button class="btn slate circle" id="pauseBtn" aria-label="Pause" title="Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="pauseIcon"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+        </button>
+        <button class="btn circle" id="shakeBtn" aria-label="Shake the dice" title="Shake">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+        </button>
+      </div>
+        <button class="btn yellow circle xl" id="rotateBtn" aria-label="Rotate the board" title="Rotate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>
+        </button>
+      <div class="ctl-right">
+        <button class="btn green circle" id="enterBtn" aria-label="Enter word" title="Enter word">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+        <button class="btn slate circle end" id="doneBtn" aria-label="End round" title="End round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4"/><path d="M5.5 4.5c4-2 7 2 13 0v9c-6 2-9-2-13 0" fill="currentColor"/></svg>
+        </button>
+      </div>
       </div>
       <div class="words-panel">
         <div class="side-head">Your words <span id="countLbl">0 words</span></div>
@@ -520,7 +540,6 @@ function updateUI(){
   $("doneBtn").disabled=!(playing||paused);
   $("timerBtn").disabled=playing||paused||state==="shaking";
   $("timerLbl").textContent=(state==="idle"||state==="over")?"Round":"Time";
-  $("pauseLbl").textContent=paused?"Resume":"Pause";
   $("pauseBtn").setAttribute("aria-label",paused?"Resume":"Pause");
   $("pauseIcon").innerHTML=paused?'<path d="M7 4.5v15l12-7.5z"/>':'<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
   const cover=$("cover");
@@ -601,6 +620,13 @@ async function enableMotion(){
     window.addEventListener("devicemotion",onMotion);motionOn=true}catch(e){}
 }
 if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission!=="function"){window.addEventListener("devicemotion",onMotion);motionOn=true}
+
+/* ---------- no zoom ---------- */
+let lastTap=0;
+document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTap<350&&!(e.target.closest&&e.target.closest(".btn,.words,.sheet-body,input")))e.preventDefault();lastTap=n},{passive:false});
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener("dblclick",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- wiring ---------- */
 $("shakeBtn").addEventListener("click",shake);
